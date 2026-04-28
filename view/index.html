@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>ToDo</title>
+</head>
+<body>
+  <h1>ToDo List</h1>
+
+  <input id="task" placeholder="Digite uma tarefa">
+  <button onclick="addTodo()">Adicionar</button>
+
+  <ul id="list"></ul>
+
+  <script>
+    async function loadTodos() {
+      const res = await fetch("/api/todos");
+      const todos = await res.json();
+
+      const list = document.getElementById("list");
+      list.innerHTML = "";
+
+      todos.forEach(todo => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+          ${todo.task}
+          <button onclick="deleteTodo(${todo.id})">❌</button>
+        `;
+        list.appendChild(li);
+      });
+    }
+
+    async function addTodo() {
+      const task = document.getElementById("task").value;
+
+      await fetch("/api/todos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ task })
+      });
+
+      loadTodos();
+    }
+
+    async function deleteTodo(id) {
+      await fetch(`/api/todos/${id}`, { method: "DELETE" });
+      loadTodos();
+    }
+
+    loadTodos();
+  </script>
+</body>
+</html>
